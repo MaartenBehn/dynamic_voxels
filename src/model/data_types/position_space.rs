@@ -195,7 +195,12 @@ impl PositionSpaceValue {
                     let samples = samples.to_usize();
                     let tries = samples * LEAF_SPREAD_MAX_SAMPLES_MULTIPLYER;
 
-                    let seq = if D == 2 { &mut seq.seq_2d } else { &mut seq.seq_3d };
+                    let mut seq_2d = quasi_rd::Sequence::new_with_offset(2, 0);
+                    let mut seq_3d = quasi_rd::Sequence::new_with_offset(3, 0);
+
+                    //let seq = if D == 2 { &mut seq.seq_2d } else { &mut seq.seq_3d };
+                    let seq = if D == 2 { &mut seq_2d } else { &mut seq_3d };
+
                     let mut fi = iter::from_fn(move || Some(seq.next_f32()));
 
                     let pos_iter = iter::from_fn(move || {
