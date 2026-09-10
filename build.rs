@@ -1,5 +1,5 @@
-use octa_force::build::{ReflectedSampler, codegen};
-use octa_force::build::slang_reflection::{extract_samplers};
+use octa_force_build::{ReflectedSampler, codegen};
+use octa_force_build::slang_reflection::{extract_samplers};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;

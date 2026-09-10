@@ -93,11 +93,11 @@ impl GIRenderer {
             active_probe_data_offset: 0,
             num_active_probes: 0,
             only_use_probe_level: -1,
-            active: false,
+            active: true,
             debug_probe_pos: Vec3::ZERO,
             debug_probe_index: 0,
             debug_probe_depth: false,
-            probe_depth_bias: 0.03,
+            probe_depth_bias: 0.05,
         })
     }
 

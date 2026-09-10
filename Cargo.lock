@@ -958,6 +958,7 @@ dependencies = [
  "itertools 0.14.0",
  "nohash-hasher",
  "octa-force",
+ "octa-force-build",
  "oneshot",
  "parking_lot",
  "proptest",
@@ -2607,12 +2608,19 @@ dependencies = [
  "log",
  "notify",
  "notify-debouncer-full",
+ "octa-force-build",
  "puffin_egui",
  "raw-window-handle",
- "serde",
- "serde_json",
  "simplelog",
  "winit",
+]
+
+[[package]]
+name = "octa-force-build"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

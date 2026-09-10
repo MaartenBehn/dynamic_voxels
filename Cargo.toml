@@ -55,6 +55,7 @@ bitvec = "1"
 envparse = "0.1.0"
 
 octa-force = { path = "../octa-force-rs" }
+octa-force-build = { path = "../octa-force-rs/build" }
 # octa-force = { version = "0.3.3", git = "https://github.com/MaartenBehn/octa-force-rs" }
 
 spirq= "0.2.2"
@@ -106,4 +107,5 @@ tree64 = { git="https://github.com/expenses/tree64.git", version = "0.1.0" }
 
 
 [build-dependencies]
-octa-force = { path = "../octa-force-rs" }
+octa-force-build = { path = "../octa-force-rs/build" }
+

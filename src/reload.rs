@@ -61,8 +61,8 @@ pub fn new_logic_state() -> OctaResult<LogicState> {
     {
 
         camera.set_meter_per_unit(METERS_PER_SHADER_UNIT as f32);
-        camera.set_position_in_meters(Vec3::new(36.64, 0.07, 4.66)); 
-        camera.direction = Vec3::new(-0.78, -0.04, -0.62).normalize();
+        camera.set_position_in_meters(Vec3::new(19.33, 4.84, 6.23)); 
+        camera.direction = Vec3::new(-0.79, -0.38, -0.48).normalize();
         
         camera.speed = 10.0;
         camera.z_near = 0.001;
