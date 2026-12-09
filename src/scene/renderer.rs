@@ -44,7 +44,7 @@ impl SceneRenderer {
         allways_fullscreen: bool,
     ) -> OctaResult<SceneRenderer> {
 
-        let gpu_buffer_size = 2_usize.pow(if cfg!(feature="graph") { 30 } else { 29 });
+        let gpu_buffer_size = 2_usize.pow(29);
         info!("Scene Buffer size: {:.04} MB", to_mb(gpu_buffer_size));
   
         let flags = vk::BufferUsageFlags::STORAGE_BUFFER | vk::BufferUsageFlags::SHADER_DEVICE_ADDRESS_KHR | vk::BufferUsageFlags::TRANSFER_DST;
@@ -76,9 +76,10 @@ impl SceneRenderer {
             palette,
             allways_fullscreen,
         )?;
-        voxel_renderer.base.max_bounces = 0;
+        voxel_renderer.base.max_bounces = 2;
         voxel_renderer.temporal_denoise.temporal_denoise = false;
         voxel_renderer.temporal_denoise.denoise_counters = false;
+        voxel_renderer.gi.active = false;
         
         let staging_fence = engine.context.create_fence(None)?;
         let staging_command_pool = engine.context.create_command_pool(

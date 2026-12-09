@@ -84,15 +84,11 @@ impl SceneWorker {
 
         let mut dag_store = SceneDAGStore::new();
 
-        let mut dag = if cfg!(feature="graph") { ParallelVoxelDAG64::new(
-            20000000, 
-            8000000, 
-        ) } else {
-            ParallelVoxelDAG64::new(
-                2000000, 
-                4000000, 
-            )
-        };
+        let mut dag = ParallelVoxelDAG64::new(
+            2000000, 
+            4000000, 
+        );
+
         dag_store.add_dag(dag, &mut allocator).expect("Failed to add DAG to Store");
 
         let lod = LODType::default();

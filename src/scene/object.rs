@@ -45,15 +45,11 @@ impl SceneWorker {
        
         let now = Instant::now();
        
-        let entry_key = if cfg!(feature = "graph"){
-            dag.add_aabb_query_volume(&add_object.model, &self.lod)
+        let entry_key =  if use_gi {
+            let gi = GIExecutor::new(&self.gi.gi_pool, allocation.start() as u32);
+            dag.add_pos_query_volume(&add_object.model, &self.lod, gi)
         } else {
-            if use_gi {
-                let gi = GIExecutor::new(&self.gi.gi_pool, allocation.start() as u32);
-                dag.add_pos_query_volume(&add_object.model, &self.lod, gi)
-            } else {
-                dag.add_pos_query_volume(&add_object.model, &self.lod, GINone)
-            }
+            dag.add_pos_query_volume(&add_object.model, &self.lod, GINone)
         };
 
         let elapsed = now.elapsed();

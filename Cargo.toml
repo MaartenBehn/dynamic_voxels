@@ -42,7 +42,6 @@ name = "query_large_union"
 harness = false
 
 [features]
-graph = []
 game = []
 
 [dependencies]

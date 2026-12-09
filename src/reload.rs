@@ -1,9 +1,6 @@
-
-
 extern crate self as dynamic_voxels;
 
 pub mod csg;
-pub mod model;
 pub mod scene;
 pub mod util;
 pub mod volume;
@@ -14,7 +11,6 @@ pub mod marching_cubes;
 pub mod editor;
 pub mod gi;
 
-use model::composer::ModelComposer;
 use octa_force::engine::Engine;
 use scene::renderer::SceneRenderer;
 use octa_force::camera::Camera;
@@ -30,8 +26,6 @@ use crate::util::shader_constants::METERS_PER_SHADER_UNIT;
 
 #[cfg(any(feature="game"))]
 use crate::editor::Editor;
-#[cfg(any(feature="graph"))]
-use crate::mesh::scene::MeshScene;
 
 pub const USE_PROFILE: bool = false;
 pub const NUM_FRAMES_IN_FLIGHT: usize = 2;
@@ -67,17 +61,7 @@ pub fn new_logic_state() -> OctaResult<LogicState> {
         camera.speed = 10.0;
         camera.z_near = 0.001;
     }
-    
-    #[cfg(feature="graph")]
-    {
-        camera.set_meter_per_unit(METERS_PER_SHADER_UNIT as f32);
-        camera.set_position_in_meters(Vec3::new(0.0, -10.0, 0.0)); 
-        camera.direction = Vec3::new(0.0, 1.0, 0.0).normalize();
-        
-        camera.speed = 50.0;
-        camera.z_near = 0.001;
-    }
- 
+     
     camera.z_far = 100.0;
     camera.up = vec3(0.0, 0.0, 1.0);
 
@@ -93,14 +77,9 @@ pub struct RenderState {
     #[cfg(any(feature="game"))]
     pub editor: Editor,
         
-    #[cfg(any(feature="graph", feature="game"))]
+    #[cfg(any(feature="game"))]
     pub scene: SceneRenderer,
     
-    #[cfg(any(feature="graph"))]
-    pub composer: ModelComposer, 
-    
-    #[cfg(any(feature="graph"))]
-    pub mesh_scene: MeshScene,
 }
 
 #[unsafe(no_mangle)]
@@ -128,36 +107,8 @@ pub fn new_render_state(logic_state: &mut LogicState, engine: &mut Engine) -> Oc
             editor,
         })
     }
-    
-    #[cfg(feature="graph")]
-    {
-        use crate::mesh::scene::MeshScene;
-
-        let palette = SharedPalette::new();
-        let mesh_scene = MeshScene::new(&engine.context, &engine.swapchain);
-
-        let scene = SceneRenderer::new(
-            engine, 
-            &logic_state.camera,
-            palette.clone(),
-            false,
-        )?;
-
-        let composer = ModelComposer::new(
-            &logic_state.camera, 
-            palette, 
-            scene.worker_ref.send.clone(), 
-            mesh_scene.send.to_owned()); 
-
-
-        return Ok(RenderState {
-            scene,
-            composer,
-            mesh_scene,
-        })
-    }
-
-    #[cfg(not(any(feature="graph", feature="game")))]
+   
+    #[cfg(not(any(feature="game")))]
     {
         Ok(RenderState { })
     }
@@ -183,34 +134,6 @@ pub fn update(
         render_state.scene.update(engine, &logic_state.camera, engine.get_resolution())?;
     }
 
-    #[cfg(feature="graph")]
-    {
-        render_state.composer.update(time, &logic_state.camera)?;
-
-
-        if render_state.composer.render_panel_changed {
-            render_state.composer.render_panel_changed = false;
-
-            debug!("Resize Render Panel");
-            logic_state.camera.set_screen_size(render_state.composer.render_panel_size.as_vec2());
-
-            render_state
-                .scene
-                .on_size_changed(
-                    render_state.composer.render_panel_size,
-                    &engine.context,
-                    &engine.swapchain,
-                )?;
-        }
-
-        render_state.mesh_scene.update(&engine.context);
-
-        render_state.scene.update(
-            engine,
-            &logic_state.camera, 
-            render_state.composer.render_panel_size)?;
-    }
-
     Ok(())
 }
 
@@ -230,22 +153,7 @@ pub fn record_render_commands(
         render_state.scene.render(UVec2::ZERO, command_buffer, &engine, &logic_state.camera)?;
         command_buffer.swapchain_image_render_barrier(&engine.get_current_swapchain_image_and_view().image)?;
     }
-
-    #[cfg(any(feature="graph"))]
-    {
-        render_state.scene.render(UVec2::ZERO, command_buffer, &engine, &logic_state.camera)?;
-
-        render_state.mesh_scene.render(
-            command_buffer, 
-            &logic_state.camera,
-            engine, 
-            render_state.composer.render_panel_size.as_vec2(),
-            &render_state.scene.renderer.palette_buffer,
-        );
-
-        command_buffer.swapchain_image_render_barrier(&engine.get_current_swapchain_image_and_view().image)?;
-    }
-   
+  
     Ok(())
 }
 
@@ -259,14 +167,7 @@ pub fn record_ui_commands(
     {
         render_state.scene.render_ui(ctx, &logic_state.camera);
     }
-
-    #[cfg(any(feature="graph"))]
-    {
-        render_state.scene.render_ui(ctx, &logic_state.camera);
-
-        render_state.composer.render(ctx);
-    }
-
+    
     Ok(())
 }
 
